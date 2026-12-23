@@ -1,0 +1,42 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+data/uploads/
+data/knowledge/
+data/app.db
+.env
+tests/artifacts/
+tools/artifacts/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Local data
+/data/
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE and local settings
+.claude/
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Personal reports
+/report_work/
+/实训日记/
+*.doc
+*.docx

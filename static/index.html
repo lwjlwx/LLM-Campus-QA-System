@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>校园课程智能问答系统</title>
+  <link rel="stylesheet" href="/static/style.css?v=20261012-4" />
+  <link rel="stylesheet" href="/static/vendor/katex/katex.min.css" />
+</head>
+<body>
+  <div class="layout">
+    <button id="sidebar-toggle" class="mobile-menu" type="button" aria-label="打开侧栏">☰</button>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">学</div>
+        <div>
+          <div class="brand-title">课程智能助教</div>
+          <div class="brand-sub">LLM · RAG 学习工作台</div>
+        </div>
+      </div>
+
+      <button id="new-chat" class="btn btn-primary btn-block"><span>＋</span> 新建对话</button>
+
+      <nav class="workspace-nav" aria-label="工作区导航">
+        <button class="nav-button active" data-view="chat"><span>◈</span>问答工作台</button>
+        <button class="nav-button" data-view="dashboard"><span>▦</span>项目概览</button>
+        <button class="nav-button" data-view="knowledge"><span>▣</span>知识库中心</button>
+      </nav>
+
+      <div class="panel conversation-panel">
+        <div class="panel-title"><span>对话记录</span><span id="conversation-count" class="panel-count">0</span></div>
+        <ul id="conversation-list" class="list"></ul>
+      </div>
+
+      <div class="panel knowledge-panel">
+        <div class="panel-title">
+          <span>课程知识库</span>
+          <button id="import-sample" class="btn btn-mini" title="一键导入示例课程资料">导入示例</button>
+        </div>
+        <label class="upload-dropzone" for="file-input">
+          <span class="upload-icon">↑</span>
+          <span><strong>上传课程资料</strong><small>TXT · MD · PDF</small></span>
+        </label>
+        <div id="knowledge-meta" class="knowledge-meta">正在读取知识库…</div>
+        <input type="file" id="file-input" accept=".txt,.md,.markdown,.pdf" hidden />
+        <ul id="document-list" class="list"></ul>
+      </div>
+
+      <div class="sidebar-footer" id="model-status" aria-live="polite">
+        <div class="service-status loading" id="llm-status"><span class="status-dot"></span><span>问答模型：正在检查</span></div>
+        <div class="service-status loading" id="rag-status"><span class="status-dot"></span><span>知识库检索：正在检查</span></div>
+        <div class="status-hint" id="status-hint"></div>
+        <button id="model-settings-open" class="btn btn-ghost btn-block model-settings-open" type="button"><span aria-hidden="true">⚙</span> 模型与 API 设置</button>
+      </div>
+    </aside>
+
+    <!-- 主工作区 -->
+    <main class="chat">
+      <section id="dashboard-view" class="page-view dashboard-view">
+        <div class="page-heading">
+          <div><div class="eyebrow">SYSTEM OVERVIEW</div><h1>项目概览</h1><p>校园课程智能问答系统的运行状态与功能总览。</p></div>
+          <button id="dashboard-refresh" class="btn btn-ghost">刷新状态</button>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card"><span class="stat-label">问答模型</span><strong id="stat-llm">检查中</strong><small id="stat-provider">DeepSeek</small></div>
+          <div class="stat-card"><span class="stat-label">课程资料</span><strong id="stat-docs">0</strong><small>已纳入知识库</small></div>
+          <div class="stat-card"><span class="stat-label">知识片段</span><strong id="stat-chunks">0</strong><small>可供检索内容</small></div>
+          <div class="stat-card"><span class="stat-label">历史会话</span><strong id="stat-chats">0</strong><small>可随时继续追问</small></div>
+          <div class="stat-card"><span class="stat-label">回答反馈</span><strong id="stat-feedback">0</strong><small>用于持续改进答复</small></div>
+        </div>
+        <div class="dashboard-grid">
+          <section class="feature-panel"><div class="panel-heading"><div><span class="eyebrow">CORE CAPABILITIES</span><h2>系统能力</h2></div><span class="panel-mark">01</span></div>
+            <div class="feature-list">
+              <div><span class="feature-icon">问</span><div><strong>自然语言课程问答</strong><p>支持知识点解释、考试重点、学习方法和开放式追问。</p></div></div>
+              <div><span class="feature-icon">检</span><div><strong>RAG 资料检索</strong><p>从上传的课程资料中检索相关片段，并展示回答来源。</p></div></div>
+              <div><span class="feature-icon">记</span><div><strong>多轮对话记忆</strong><p>保留当前会话上下文，适合连续追问和逐步学习。</p></div></div>
+              <div><span class="feature-icon">式</span><div><strong>结构化答案渲染</strong><p>支持 Markdown、代码块、列表、表格和数学公式。</p></div></div>
+            </div>
+          </section>
+          <section class="feature-panel demo-panel"><div class="panel-heading"><div><span class="eyebrow">DEMO CHECKLIST</span><h2>演示入口</h2></div><span class="panel-mark">02</span></div>
+            <p class="panel-intro">建议按照下面顺序向老师展示系统功能。</p>
+            <button class="demo-step" data-question="数据结构课程中，栈和队列有什么区别？"><span>1</span><div><strong>课程资料问答</strong><small>验证知识库检索与来源引用</small></div><b>→</b></button>
+            <button class="demo-step" data-question="请把刚才的内容整理成期末复习提纲。"><span>2</span><div><strong>多轮追问</strong><small>验证上下文记忆与内容整理</small></div><b>→</b></button>
+            <button class="demo-step" data-question="请用公式说明勾股定理。"><span>3</span><div><strong>公式与排版</strong><small>验证 Markdown 和 LaTeX 渲染</small></div><b>→</b></button>
+            <button id="go-knowledge" class="btn btn-primary btn-block demo-upload">打开知识库中心</button>
+          </section>
+        </div>
+        <div class="architecture-strip"><div><span class="eyebrow">ARCHITECTURE</span><strong>用户提问</strong></div><i>→</i><div><strong>FastAPI</strong><small>接口与会话管理</small></div><i>→</i><div><strong>RAG 检索</strong><small>课程资料召回</small></div><i>→</i><div><strong>DeepSeek</strong><small>生成最终回答</small></div></div>
+      </section>
+
+      <section id="knowledge-view" class="page-view knowledge-view">
+        <div class="page-heading"><div><div class="eyebrow">KNOWLEDGE BASE</div><h1>知识库中心</h1><p>上传、管理和查看课程问答所使用的资料。</p></div><button id="knowledge-import-main" class="btn btn-primary">导入示例资料</button></div>
+        <div class="knowledge-hero"><div class="knowledge-hero-icon">▣</div><div><strong>建立你的课程资料库</strong><p>支持 TXT、Markdown 和 PDF。资料会被切分、向量化，并用于回答相关课程问题。</p></div><label class="btn btn-ghost" for="file-input-main">上传资料<input type="file" id="file-input-main" accept=".txt,.md,.markdown,.pdf" hidden /></label></div>
+        <div class="table-panel"><div class="panel-heading"><div><span class="eyebrow">DOCUMENTS</span><h2>已上传资料</h2></div><span id="knowledge-view-meta" class="table-meta">读取中…</span></div><div class="document-table-wrap"><table class="document-table"><thead><tr><th>资料名称</th><th>知识片段</th><th>文件大小</th><th>添加时间</th><th></th></tr></thead><tbody id="document-table-body"><tr><td colspan="5" class="table-empty">正在读取资料…</td></tr></tbody></table></div></div>
+      </section>
+
+      <section id="chat-view" class="page-view active">
+      <div class="chat-header">
+        <div class="header-copy">
+          <div class="chat-title" id="chat-title">课程智能问答</div>
+          <div class="chat-sub" id="chat-sub">输入课程相关问题，获得 AI 答疑</div>
+        </div>
+        <div class="header-actions">
+          <span class="provider-badge">DeepSeek · RAG</span>
+          <button id="export-chat" class="icon-action" type="button" title="导出当前对话" aria-label="导出当前对话" disabled>↓</button>
+          <label class="kb-toggle">
+            <input type="checkbox" id="kb-toggle" checked />
+            <span>知识库检索</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="messages" class="messages">
+        <div class="welcome">
+          <div class="welcome-icon">学</div>
+          <div class="welcome-kicker">COURSE ASSISTANT</div>
+          <h2>把课程问题交给我</h2>
+          <p>围绕知识点、考试重点和课程资料进行提问，获得清晰、可追问的学习辅助。</p>
+          <div class="welcome-capabilities">
+            <div><strong>多轮追问</strong><span>保持上下文</span></div>
+            <div><strong>资料溯源</strong><span>展示引用来源</span></div>
+            <div><strong>公式渲染</strong><span>支持 LaTeX</span></div>
+          </div>
+          <div class="section-label">从一个问题开始</div>
+          <div class="suggestions" id="suggestions"></div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <div class="composer-box">
+          <textarea id="input" rows="1" maxlength="2000" placeholder="输入课程问题…"></textarea>
+          <div class="composer-meta"><span>Enter 发送 · Shift + Enter 换行</span><span id="char-count">0 / 2000</span></div>
+        </div>
+        <button id="send" class="btn btn-primary send-btn"><span>发送</span><b>↗</b></button>
+      </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="model-settings-dialog" class="model-settings-dialog" aria-labelledby="model-settings-title">
+    <form id="model-settings-form" class="model-settings-form">
+      <header class="settings-heading">
+        <div><div class="eyebrow">RUNTIME SETTINGS</div><h2 id="model-settings-title">模型与 API 设置</h2></div>
+        <button id="model-settings-close" class="icon-action settings-close" type="button" aria-label="关闭设置" title="关闭">×</button>
+      </header>
+
+      <label class="settings-field">
+        <span>问答服务</span>
+        <select id="setting-provider" name="provider">
+          <option value="openai_compatible">云端 OpenAI 兼容 API</option>
+          <option value="ollama">本地 Ollama</option>
+        </select>
+      </label>
+
+      <section id="cloud-settings" class="settings-section" aria-label="云端 API 配置">
+        <label class="settings-field">
+          <span>API Key</span>
+          <input id="setting-api-key" name="api_key" type="password" autocomplete="new-password" placeholder="留空保持当前密钥" />
+          <small id="api-key-state">密钥不会显示在页面上</small>
+        </label>
+        <label class="settings-field">
+          <span>API 根地址</span>
+          <input id="setting-base-url" name="base_url" type="url" required placeholder="https://api.deepseek.com" />
+          <small>填服务商提供的 API 地址；程序会自动补全聊天接口路径。</small>
+        </label>
+        <label class="settings-field">
+          <span>云端模型名称</span>
+          <input id="setting-api-model" name="api_model" type="text" required maxlength="120" placeholder="例如 deepseek-chat" />
+        </label>
+        <label class="settings-field">
+          <span>HTTP 代理（可选）</span>
+          <input id="setting-http-proxy" name="http_proxy" type="url" placeholder="留空时直连；已配置则留空保持" />
+          <small id="proxy-state">留空时不会读取系统代理。</small>
+        </label>
+        <label class="settings-check"><input id="setting-clear-api-key" type="checkbox" /><span>清除已保存的云端密钥</span></label>
+        <label class="settings-check"><input id="setting-clear-proxy" type="checkbox" /><span>清除已保存的代理</span></label>
+      </section>
+
+      <section class="settings-section settings-local-section" aria-label="本地 Ollama 配置">
+        <label id="ollama-model-field" class="settings-field">
+          <span>本地问答模型</span>
+          <input id="setting-ollama-model" type="text" maxlength="120" placeholder="例如 qwen2.5:7b" />
+        </label>
+        <label class="settings-field">
+          <span>Ollama 服务地址</span>
+          <input id="setting-ollama-host" type="url" required placeholder="http://localhost:11434" />
+          <small>知识库向量检索也使用此 Ollama 服务。</small>
+        </label>
+      </section>
+
+      <p id="model-settings-message" class="settings-message" aria-live="polite"></p>
+      <p class="settings-security">配置保存在本机项目目录，不会把已保存的 API Key 返回到浏览器。</p>
+      <footer class="settings-actions">
+        <button id="model-settings-cancel" class="btn btn-ghost" type="button">取消</button>
+        <button id="model-settings-save" class="btn btn-primary" type="submit">保存并测试连接</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast"></div>
+  <script src="/static/vendor/marked/marked.min.js"></script>
+  <script src="/static/vendor/katex/katex.min.js"></script>
+  <script src="/static/vendor/katex/auto-render.min.js"></script>
+  <script src="/static/app.js?v=20261012-4"></script>
+</body>
+</html>
